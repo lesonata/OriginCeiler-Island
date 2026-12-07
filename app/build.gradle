@@ -1,0 +1,97 @@
+plugins {
+    id "com.android.application"
+    id "org.jetbrains.kotlin.android"
+    id "org.jetbrains.kotlin.plugin.compose"
+}
+
+android {
+    namespace "dev.unvoid.originceiler"
+    compileSdkVersion "android-37.0"
+
+    // Fixed signing key, committed to the repo so every build has the same certificate and a new
+    // version installs straight over the previous one. This is the standard Android debug key
+    // (alias/password are public by design), so it only protects against accidental key rotation,
+    // not against forgery �?fine for a personal Xposed module that is sideloaded.
+    signingConfigs {
+        release {
+            storeFile rootProject.file("keystore/originceiler.jks")
+            storePassword "android"
+            keyAlias "androiddebugkey"
+            keyPassword "android"
+            v1SigningEnabled true
+            v2SigningEnabled true
+        }
+    }
+
+    defaultConfig {
+        // Standalone Atomic Island build: independent applicationId so it coexists cleanly with
+        // OriginCeiler-zh and always shows its own desktop launcher icon, while R/BuildConfig
+        // namespace and xposed_init stay "dev.unvoid.originceiler".
+        applicationId "dev.unvoid.originceiler.island"
+        minSdk 27
+        targetSdk 36
+        versionCode 100
+        versionName "1.0.0"
+
+        ndk {
+            abiFilters "arm64-v8a"
+        }
+
+        // externalNativeBuild {
+        //     cmake {
+        //         cppFlags "-std=c++17 -O3"
+        //     }
+        // }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = "17"
+    }
+
+    buildFeatures {
+        compose true
+        buildConfig true
+    }
+
+    // externalNativeBuild {
+    //     cmake {
+    //         path file("src/main/cpp/CMakeLists.txt")
+    //         version "3.22.1"
+    //     }
+    // }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+}
+
+dependencies {
+    compileOnly project(":xposed-api-stub")
+    
+    // Test dependencies
+    testImplementation "junit:junit:4.13.2"
+    testImplementation "org.jetbrains.kotlin:kotlin-test-junit:1.9.22"
+    
+    implementation "androidx.activity:activity-compose:1.12.4"
+    implementation "androidx.core:core-ktx:1.17.0"
+    implementation "top.yukonga.miuix.kmp:miuix-ui-android:0.9.2"
+    implementation "androidx.compose.material:material-icons-extended:1.7.8"
+    implementation "androidx.compose.material3:material3:1.4.0"
+    implementation "androidx.compose.ui:ui-tooling-preview:1.10.1"
+    implementation "androidx.lifecycle:lifecycle-viewmodel-compose:2.10.0"
+    implementation "androidx.lifecycle:lifecycle-runtime-compose:2.10.0"
+    implementation "androidx.media:media:1.8.0"
+    implementation "io.github.kyant0:backdrop:2.0.0"
+    implementation "io.github.kyant0:shapes:1.2.0"
+    implementation files("libs/liquidglass-v2.0.1.aar")
+    debugImplementation "androidx.compose.ui:ui-tooling:1.10.1"
+}
+
